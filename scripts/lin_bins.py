@@ -37,9 +37,9 @@ START = os.environ.get("LIN_START", "2019-01-01")   # 予想を始める月（�
 NBIN = 10
 
 
-def make_bins(d):
-    """特徴量ごとの区切り（2019-01 より前のデータで1回だけ）。"""
-    base = d[d["date"] < START]
+def make_bins(d, cutoff=None):
+    """特徴量ごとの区切り。cutoff より前のデータで作る（既定は START。--rebin のときは毎年1月に、その年より前のデータで作り直す）。"""
+    base = d[d["date"] < (cutoff or START)]
     bins = {}
     for c in FEATS:
         v = base[c].dropna().to_numpy(dtype=float)
@@ -79,6 +79,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", default="lin03")
     ap.add_argument("--l2", type=float, default=0.1)
+    ap.add_argument("--rebin", action="store_true", help="毎年1月に、その年より前のデータで段の区切りを作り直す（2026-12-07。"
+                    "区切りを2006年より前で固定すると、その頃まだ無かった上がり3F系などが「値なし」1段だけになって効かなくなるため）")
     a = ap.parse_args()
     d = load()
     bins = make_bins(d)
@@ -89,11 +91,19 @@ def main():
     dates = d["date"].to_numpy()
     w = np.zeros(X.shape[1])
     outs, contribs, t0 = [], [], time.time()
+    bin_year = None
     for m in months:
         lo, hi = str(m.start_time.date()), str((m + 1).start_time.date())
         te_i = np.flatnonzero((dates >= lo) & (dates < hi))
         if len(te_i) == 0:
             continue
+        if a.rebin and m.year != bin_year:   # その年より前のデータだけで区切りを作り直す（重みは0からやり直し）
+            bin_year = m.year
+            bins = make_bins(d, f"{m.year}-01-01")
+            X, owner = encode(d, bins)
+            fidx = {c: np.flatnonzero(owner == c) for c in FEATS}
+            w = np.zeros(X.shape[1])
+            print(f"  {m.year}年: 区切りを作り直し → 段 {X.shape[1]}個", flush=True)
         tr_i = np.flatnonzero(dates < lo)
         tr, te = d.iloc[tr_i], d.iloc[te_i]
         Xtr, Xte = X[tr_i], X[te_i]
