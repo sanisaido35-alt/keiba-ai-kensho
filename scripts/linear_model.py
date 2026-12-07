@@ -35,14 +35,14 @@ ROOT = Path(__file__).resolve().parent.parent
 REG = os.environ["KEIBA_REGION"]
 PREDS = ROOT / "experiments" / REG / "preds"
 REP = ROOT / "reports" / REG
-FEATS = json.loads((ROOT / "reports" / "兵庫" / "m026_features.json").read_text(encoding="utf-8"))
+FEATS = json.loads(Path(os.environ.get("LIN_FEATS", ROOT / "reports" / "兵庫" / "m026_features.json")).read_text(encoding="utf-8"))   # LIN_FEATS で特徴量の一覧を差し替えられる（2026-12-08）
 START, END = "2019-01-01", "2026-11-01"
 L2 = 1.0          # 重みを大きくしすぎない強さ（レース数あたり。小さめ）
 STAGE_W = [1.0, 1.0, 1.0]   # 1着・2着・3着の当てはまりの重み
 
 
 def load():
-    d = pd.read_pickle(region.DATA / "dataset.pkl")
+    d = pd.read_pickle(region.DATA / os.environ.get("LIN_DATASET", "dataset.pkl"))
     d = d[d["date"] >= config.TRAIN_START].copy()
     d = d.sort_values(["race_id", "umaban"]).reset_index(drop=True)
     d["y_win"] = (d["res_finish"] == 1).astype(int)
