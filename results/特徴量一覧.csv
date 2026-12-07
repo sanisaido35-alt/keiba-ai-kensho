@@ -1,0 +1,90 @@
+﻿特徴量,説明,配分%（点のばらつきの割合）
+dz_fig_vs_field,指数の平均（新しい走りほど重く）− 今日のメンバー上位5頭の指数平均,5.27
+age,年齢,4.65
+dist_change,距離の増減,3.67
+prev_time_diff,前走の勝ち馬とのタイム差,3.47
+mean3_time_diff,前3走の勝ち馬とのタイム差の平均,3.44
+mean3_pos_last_ratio,前3走のゴール時の位置（割合、小さいほど前）,3.44
+rel_figadj_ewm_vs_mean,補正した指数の平均（メンバー平均との差）,3.37
+jockey_top3_rate,騎手の3着内率,2.99
+dz_level_drop,前走の相手の強さ − 今日の相手の強さ,2.95
+fig_same_dist_mean,同じ距離での指数の平均,2.44
+fig_same_band_mean,同じ距離帯での指数の平均,2.23
+runs_since_layoff,休み明けから何走目か,2.2
+dz_bad_x_drop,前走5着以下 × 相手が弱くなった度合い,2.17
+rel_fig_max5_vs_mean,前5走の最高指数（メンバー平均との差）,2.07
+body_weight,馬体重,2.06
+dz_level_drop3,前3走の相手の強さ − 今日の相手の強さ（プラス=相手が弱くなった）,2.05
+n_prev_runs,これまでの出走数,1.87
+best5_time_diff,前5走で一番小さいタイム差,1.85
+fig_prev,前走の指数,1.84
+prev_class_level,前走のクラスの水準,1.66
+body_weight_diff,馬体重の前走との増減,1.61
+trainer_top3_rate,調教師の3着内率,1.55
+rel_jockey_win_rate_vs_mean,騎手の勝率（メンバー平均との差）,1.44
+days_since_prev,前走からの日数,1.43
+jockey_rate_change,乗り替わりで騎手の勝率がどれだけ上がったか,1.4
+dz_prev_interval,前走のときの間隔（前々走から前走までの日数）,1.32
+rel_figadj_max5_vs_mean,前5走の最高の補正指数（メンバー平均との差）,1.26
+fig_std5,前5走の指数のばらつき,1.25
+waku,枠番,1.25
+fig_max_all,これまでの最高指数,1.17
+figadj_prev,前走の補正した指数,1.16
+rel_mean3_pos_first_ratio_vs_mean,前3走の最初のコーナーの位置（メンバー平均との差、小さいほど前に行く）,1.14
+figadj_mean3,前3走の補正した指数の平均,1.13
+dz_top3_x_drop,前走3着内 × 相手が弱くなった度合い,1.12
+prev_pos_gain,前走で道中から位置をいくつ上げたか,1.1
+prev_pos_first_ratio,前走の最初のコーナーの位置（割合）,1.08
+prev_pos_last_ratio,前走のゴール時の位置（割合）,1.08
+fig_trend,前走の指数 − 前3走の平均（上り調子か）,1.07
+fig_mean3,前3走の指数の平均,1.06
+dz_prev_waku,前走の枠番,1.03
+jockey_n_before,騎手のこれまでの騎乗数,1.01
+umaban,馬番,1.0
+fig_same_track_mean,同じ競馬場での指数の平均,0.98
+jockey_changed,乗り替わり,0.96
+dz_pos_vs_usual_prev,前走の位置取りが、いつもよりどれだけ後ろだったか,0.91
+is_female,牝馬,0.84
+going_aptitude,今日の馬場への向き不向き,0.77
+dz_shorten_x_pos,距離短縮 × 前走の位置取りがいつもより後ろ,0.76
+dz_bw_vs3,馬体重 − 前3走の平均,0.76
+dz_tr_layoff_now,調教師の休み明けの成績（今回休み明けのときだけ）,0.74
+fig_light_mean,良・稍重馬場での指数の平均,0.71
+dz_layoff_x_bw,長い休み明け × 馬体重の増減,0.64
+rel_trainer_win_rate_vs_mean,調教師の勝率（メンバー平均との差）,0.63
+fig_heavy_mean,重・不良馬場での指数の平均,0.62
+trainer_n_before,調教師のこれまでの出走数,0.57
+dz_peak_gap,これまでの最高指数 − 今の指数の平均（衰え・不調）,0.57
+weight_carried,斤量,0.56
+prev_track_same,前走と同じ競馬場,0.55
+dz_tr_second_rate,調教師の、休み明け2走目の成績,0.51
+dz_second_up,休み明け2走目,0.49
+weight_change,斤量の増減,0.48
+prev_aff_other,前走はよその地区の所属,0.45
+dz_tr_distchg_rate,調教師の、距離を大きく変えたときの成績,0.45
+first_run_here,この地区での初出走,0.45
+dz_drop_x_jockey_up,相手が弱くなった × 騎手が上がった,0.44
+dz_tr_distchg_now,調教師の距離変更時の成績（今回大きく距離を変えるときだけ）,0.43
+dz_tighten,間隔を詰めての出走,0.4
+dz_tr_layoff_rate,調教師の、休み明けの成績,0.39
+pace_lone_speed,逃げ馬が1頭だけ（単騎逃げになりそう）,0.35
+dz_layoff,休み明け（42日以上）,0.34
+dz_prev_inner_bad,前走は内枠（1〜2枠）で4着以下,0.26
+pace_inner_front,内枠（1〜3枠）の先行馬,0.23
+dz_tr_second_now,調教師の休み明け2走目の成績（今回2走目のときだけ）,0.21
+dz_bw_down3,3走続けて馬体重が減っている,0.21
+is_himeji,姫路かどうか（レース全体で同じ値）,0.0
+rel_last3f_fig_mean3_vs_mean,前3走の上がり指数の平均（メンバー平均との差）,0.0
+prev_pace_flatter,前走、スローを前で運んだ度合い（指数が実力以上に出ている可能性）,0.0
+prev_pace_dev,前走のペース（プラス=スロー）,0.0
+last3f_fig_prev,前走の上がり指数,0.0
+going_code,馬場状態（レース全体で同じ値）,0.0
+mean3_last3f_rank_ratio,前3走の上がり3Fの順位（割合）,0.0
+pace_field_front_mean,メンバーの先行力（レース全体で同じ値）,0.0
+prev_last3f_rank_ratio,前走の上がり3Fの順位（割合）,0.0
+class_level,今日のクラスの水準（レース全体で同じ値）,0.0
+dz_field_level,今日のメンバーの強さ（レース全体で同じ値）,0.0
+pace_n_front,先行馬の頭数（レース全体で同じ値）,0.0
+distance,距離（レース全体で同じ値）,0.0
+n_horses,頭数（レース全体で同じ値）,0.0
+aff_other,よその地区の所属,0.0

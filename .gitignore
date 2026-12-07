@@ -1,0 +1,8 @@
+*.db
+*.pkl
+*.gz
+*.zip
+data/
+生データ/
+予想_馬ごと*.csv
+__pycache__/
