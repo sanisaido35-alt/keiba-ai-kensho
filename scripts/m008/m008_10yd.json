@@ -1,0 +1,8 @@
+{
+ "groups": ["base", "time_diff", "position", "figure", "pace_hist", "figadj", "class", "change", "aptitude", "people", "relative", "pace_pred", "distort"],
+ "objective": "rank",
+ "note": "m008_10y と同じ設定で、列・行の間引きだけをなくした版（2026-12-08、Museの案(a)。同じ通り道・同じデータ）",
+ "parent": "m008_10y",
+ "rounds": 400,
+ "params": {"feature_fraction": 1.0, "bagging_fraction": 1.0, "bagging_freq": 0, "deterministic": true, "force_row_wise": true, "num_threads": 2}
+}
