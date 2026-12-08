@@ -1,0 +1,21 @@
+{
+ "groups": [
+  "base",
+  "time_diff",
+  "position",
+  "figure",
+  "pace_hist",
+  "figadj",
+  "class",
+  "change",
+  "aptitude",
+  "people",
+  "relative",
+  "pace_pred",
+  "distort"
+ ],
+ "objective": "rank",
+ "note": "m008と同じ設定・10年分のデータで検証（2019年〜）",
+ "parent": "m008",
+ "rounds": 400
+}

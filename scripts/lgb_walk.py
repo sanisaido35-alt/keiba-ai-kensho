@@ -45,10 +45,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", default="lgb01")
     ap.add_argument("--check", default="")
+    ap.add_argument("--m008", action="store_true", help="以前の m008_10y と同じ設定にそろえる（学習率0.03・木400本・答えは1着3/2着2/3着1）。"
+                    "違いは列・行の間引きをしないことだけ。特徴量は LIN_FEATS、学習の開始日は KEIBA_TRAIN_START、予想の開始月は LIN_START で指定する")
     a = ap.parse_args()
+    global ROUNDS
+    if a.m008:
+        PARAMS.update({"learning_rate": 0.03}); PARAMS.pop("label_gain"); PARAMS.pop("lambdarank_truncation_level"); ROUNDS = 400
     d = load()
     fin = np.nan_to_num(d["res_finish"].to_numpy(dtype=float), nan=99)
     y = np.where(fin == 1, 3, np.where(fin <= 3, 2, 0)).astype(int)
+    if a.m008:
+        y = np.where(fin == 1, 3, np.where(fin == 2, 2, np.where(fin == 3, 1, 0))).astype(int)
     dates = d["date"].to_numpy()
     print(f"{a.name}: {len(FEATS)}特徴量 / {len(d)}行 / 木{ROUNDS}本", flush=True)
     if a.check:
