@@ -1,0 +1,21 @@
+{
+ "groups": [
+  "base",
+  "time_diff",
+  "position",
+  "figure",
+  "pace_hist",
+  "figadj",
+  "class",
+  "change",
+  "aptitude",
+  "people",
+  "relative",
+  "pace_pred",
+  "distort"
+ ],
+ "objective": "rank",
+ "note": "m008_10y と同じ設定で乱数の種だけ 1 に変えた版（2026-12-08、揺れの大きさを測る）",
+ "parent": "m008",
+ "rounds": 400, "params": {"seed": 1, "bagging_seed": 1, "feature_fraction_seed": 1}
+}

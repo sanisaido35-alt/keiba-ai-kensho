@@ -1,0 +1,25 @@
+{
+ "groups": [
+  "base",
+  "time_diff",
+  "position",
+  "figure",
+  "pace_hist",
+  "figadj",
+  "class",
+  "change",
+  "aptitude",
+  "people",
+  "relative",
+  "pace_pred",
+  "distort"
+ ],
+ "objective": "rank",
+ "note": "合議制: 種とデータを変えたm008を5体、平均から意見のばらつきを割り引く",
+ "parent": "m008_10y",
+ "rounds": 400,
+ "ensemble": {
+  "n": 5,
+  "k": 1.0
+ }
+}
