@@ -3,6 +3,7 @@
   期間: 全部（2019年1月〜2026年10月）/ 2019〜2022 / 選ぶ期間（2023年〜2025年11月19日）/ 確認の期間（2025年11月20日〜2026年10月）
   AI−市場 = 勝ち馬の対数尤度の差（1レースあたり）。w = (1−w)×市場 + w×AI で勝ち馬の対数尤度が最大になる重み（95%の幅は最大から1.92下がるまで）。
   買い方B = 期待値1.1以上かつ勝率10%以上に絞り、その中で期待値最大の1頭 / ③ = 10〜20倍かつ期待値1.2以上に絞り、期待値最大の1頭。
+  本命ルール = レースの中で期待値が一番高い1頭を先に決め、その馬が期待値1.2以上かつ50倍未満なら買う（参考。採否の判定には使わない）。
   的中倍率 = 当たった数 ÷ 市場の見込み（損益の境目は約1.27）。オッズは勝率に使っていない。
 使い方: python scripts/track_table.py 出力.csv        予想のある地区だけ出す
 """
@@ -40,6 +41,10 @@ for reg, path in SRC.items():
                 cc = x[cand]; p = cc.loc[cc.groupby("race_id")["ev"].idxmax()] if len(cc) else cc
                 r[nm + "_点数"], r[nm + "_的中"] = len(p), int(p.y.sum())
                 r[nm + "_回収率"] = round((p.y * p.res_win_odds).sum() / max(len(p), 1) * 100, 1); r[nm + "_的中倍率"] = round(p.y.sum() / max(p.q.sum(), 1e-9), 3)
+            # 本命ルール（参考、059）: レースの中で期待値が一番高い1頭を先に決め、その馬が期待値1.2以上かつ50倍未満なら買う
+            top = x.loc[x.groupby("race_id")["ev"].idxmax()]; p = top[(top.ev >= 1.2) & (top.res_win_odds < 50)]
+            r["本命_点数"], r["本命_的中"] = len(p), int(p.y.sum())
+            r["本命_回収率"] = round((p.y * p.res_win_odds).sum() / max(len(p), 1) * 100, 1); r["本命_的中倍率"] = round(p.y.sum() / max(p.q.sum(), 1e-9), 3)
             rows.append(r)
 t = pd.DataFrame(rows); pd.set_option("display.width", 330); pd.set_option("display.max_rows", 300)
 print(t.to_string(index=False))

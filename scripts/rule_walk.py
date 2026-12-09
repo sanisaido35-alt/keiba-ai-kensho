@@ -7,6 +7,7 @@
   2系統: 共通系 = 全部の場をまとめた過去12か月で1つ選ぶ / 場ごと系 = 場ごとの過去12か月で選ぶ（買い方Bの過去12か月の点数が600点未満の場は共通系の線を使う）。
   場の単位: 兵庫は園田・姫路をまとめて1つ。ほかは場ごと。
   出すもの: 手順どおりに選び続けたときの通算（2021年1月〜2026年10月）。比較用に、同じ期間の 買い方B・ルール③（線を固定）も出す。
+  本命ルール（固定）= レースの中で期待値が一番高い1頭を先に決め、その馬が期待値1.2以上かつ50倍未満なら買う（参考）。
   的中倍率 = 当たった数 ÷ 市場の見込み。回収率の95%区間 = 1点ごとの払戻のばらつきから（平均 ± 1.96×標準偏差÷√点数）。
 使い方: python scripts/rule_walk.py 出力.csv
 """
@@ -46,6 +47,10 @@ for k, (ev, p, hi, lo) in enumerate(RULES):
     pk = c.loc[c.groupby("race_id")["ev"].idxmax()]; ret = pk.y * pk.res_win_odds
     g = pd.DataFrame({"u": pk.unit.map(ui).values, "m": pk.month.map(mi).values, "n": 1, "r": ret.values, "r2": (ret ** 2).values, "h": pk.y.values, "q": pk.q.values}).groupby(["u", "m"]).sum()
     S[k, g.index.get_level_values(0), g.index.get_level_values(1)] = g[["n", "r", "r2", "h", "q"]].values
+# 本命ルール（固定、参考）: レースの中で期待値が一番高い1頭を先に決め、その馬が期待値1.2以上かつ50倍未満なら買う（36通りの候補には入れない）
+top = d.loc[d.groupby("race_id")["ev"].idxmax()]; pk = top[(top.ev >= 1.2) & (top.res_win_odds < 50)]; ret = pk.y * pk.res_win_odds
+g = pd.DataFrame({"u": pk.unit.map(ui).values, "m": pk.month.map(mi).values, "n": 1, "r": ret.values, "r2": (ret ** 2).values, "h": pk.y.values, "q": pk.q.values}).groupby(["u", "m"]).sum()
+SH = np.zeros((len(units), len(months), 5)); SH[g.index.get_level_values(0), g.index.get_level_values(1)] = g[["n", "r", "r2", "h", "q"]].values
 KB = RULES.index((1.1, 0.10, 1e9, 0.0)); K3 = RULES.index((1.2, 0.0, 20.0, 10.0))
 
 
@@ -63,7 +68,7 @@ def choose(a):
     return int(cand[np.argmax(n[cand])])
 
 
-acc = {(s, u): np.zeros(5) for s in ("共通系", "場ごと系", "買い方B（固定）", "ルール③（固定）") for u in units}
+acc = {(s, u): np.zeros(5) for s in ("共通系", "場ごと系", "買い方B（固定）", "ルール③（固定）", "本命ルール（固定）") for u in units}
 picked = {"共通系": [], "場ごと系": []}
 for m in months:
     if not (START <= m <= END): continue
@@ -75,9 +80,9 @@ for m in months:
         ku = choose(past[:, j]) if past[KB, j, 0] >= 600 else kc
         picked["場ごと系"].append((u, ku))
         if ku >= 0: acc[("場ごと系", u)] += S[ku, j, i]
-        acc[("買い方B（固定）", u)] += S[KB, j, i]; acc[("ルール③（固定）", u)] += S[K3, j, i]
+        acc[("買い方B（固定）", u)] += S[KB, j, i]; acc[("ルール③（固定）", u)] += S[K3, j, i]; acc[("本命ルール（固定）", u)] += SH[j, i]
 rows = []
-for s in ("共通系", "場ごと系", "買い方B（固定）", "ルール③（固定）"):
+for s in ("共通系", "場ごと系", "買い方B（固定）", "ルール③（固定）", "本命ルール（固定）"):
     for u in units + ["全部の場"]:
         a = sum(acc[(s, x)] for x in units) if u == "全部の場" else acc[(s, u)]; n = a[0]
         if n == 0: continue
