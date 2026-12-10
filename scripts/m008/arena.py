@@ -51,7 +51,8 @@ import config  # noqa: E402
 from features import feature_columns  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-EXP = ROOT / "experiments"
+import region  # noqa: E402  他場版: 地区ごとに experiments/<地区>/ と data/<地区>/ を使う
+EXP = region.EXP
 MODELS = EXP / "models"
 PREDS = EXP / "preds"
 LEDGER = EXP / "ledger.jsonl"
@@ -142,7 +143,7 @@ def walk_choose(p: pd.DataFrame, fn, grid, col_out):
 
 # ---------------- 学習と予測 ----------------
 def load_data() -> pd.DataFrame:
-    d = pd.read_pickle(ROOT / "data" / "dataset.pkl")
+    d = pd.read_pickle(region.DATA / "dataset.pkl")
     d = d[d["date"] >= config.TRAIN_START].copy()
     d["y_win"] = (d["res_finish"] == 1).astype(int)
     d["y_top3"] = (d["res_finish"] <= 3).astype(int)
@@ -192,26 +193,33 @@ def fit_predict(cfg, train, test, feats):
         params["feature_contri"] = fac
     obj = cfg.get("objective", "win")
     rounds = cfg.get("rounds", 400)
+
+    def recency_w(tr):
+        # 配分: 新しいレースほど重く学習する（半減期 recency_hl 年、予想する月の初日から見た古さ）。
+        # 同じレースの馬は同じ日付なので、順位学習でもレースの中では同じ重みになる
+        if not cfg.get("recency_hl"):
+            return None
+        age = (pd.to_datetime(test["date"]).min() - pd.to_datetime(tr["date"])).dt.days / 365
+        return 0.5 ** (age.to_numpy() / cfg["recency_hl"])
+
     if obj == "rank":
         tr = train.sort_values(["race_id", "umaban"])
         params.update({"objective": "lambdarank", "metric": "ndcg"})
-        ds = lgb.Dataset(tr[feats], tr["y_rel"], group=tr.groupby("race_id", sort=False).size().values)
+        # 2026-12-11（相談/078）: 以前は順位学習に recency_hl の重みが渡っていなかった（m012 は recency_hl なしなので結果は変わらない）
+        ds = lgb.Dataset(tr[feats], tr["y_rel"], group=tr.groupby("race_id", sort=False).size().values, weight=recency_w(tr))
         model = lgb.train(params, ds, rounds)
         return np.exp(model.predict(test[feats])), model
     params["objective"] = "binary"
-    w = None
-    if cfg.get("recency_hl"):
-        # 配分: 新しいレースほど重く学習する（半減期 recency_hl 年）
-        age = (pd.to_datetime(test["date"]).min() - pd.to_datetime(train["date"])).dt.days / 365
-        w = 0.5 ** (age.to_numpy() / cfg["recency_hl"])
-    ds = lgb.Dataset(train[feats], train["y_win" if obj == "win" else "y_top3"], weight=w)
+    ds = lgb.Dataset(train[feats], train["y_win" if obj == "win" else "y_top3"], weight=recency_w(train))
     model = lgb.train(params, ds, rounds)
     return model.predict(test[feats]), model
 
 
 def run_model(name: str, d: pd.DataFrame, final=False) -> pd.DataFrame:
     cfg = json.loads((MODELS / f"{name}.json").read_text(encoding="utf-8"))
-    feats = model_features(d, cfg["groups"])
+    feats = [c for c in model_features(d, cfg["groups"]) if c not in set(cfg.get("drop", []))]   # drop: 外す列
+    if cfg.get("keep"):   # keep: この列だけ使う（配分表から作ったモデル）
+        feats = [c for c in feats if c in set(cfg["keep"])]
     start = config.HOLDOUT_START if final else config.VALID_START
     end = "9999" if final else config.HOLDOUT_START
     months = pd.period_range(start[:7], (d["date"].max() if final else end)[:7], freq="M")
@@ -609,8 +617,6 @@ th{{background:var(--head)}} td.good{{color:var(--good);font-weight:bold}} td.ba
 「選んだ上積み」＝期待値1.0以上で選んだ馬の回収率 − 同じオッズの馬を全部買ったときの回収率（控除率の分を差し引いた、選ぶ力そのもの）。「同オッズ内のズレ」＝同じオッズ帯の中で、モデルの勝率と実際の勝率の差（小さいほど8%の馬と15%の馬を見分けられている）。</p>
 <h2>全モデルの成績</h2><div class="wrap">{_html_table(summ, pct, ints)}</div>"""]
     for r in rows:
-        if not (PREDS / f"{r['name']}.pkl").exists():   # 破棄したモデル（experiments/discarded）は飛ばす
-            continue
         p = pd.read_pickle(PREDS / f"{r['name']}.pkl")
         bets, cal = odds_band_tables(p)
         evt = pd.DataFrame(r["ev_cal"]).set_index("帯")
