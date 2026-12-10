@@ -1,4 +1,5 @@
 """混ぜた学習（1体）と地区ごとの学習（1体）の比較（2026-12-10、Muse 058 §4.2・069 §4・071 §1）。確定オッズ、2026年10月まで。
+  m012 = experiments/<地区>/preds/m012_full.pkl（5体の合議）。ファイルがそろったモデルだけ並べ、全部のモデルに共通するレース・馬だけで比べる。
   地区ごと = experiments/<地区>/preds/m008_10y_s1_full.pkl / 混ぜた = experiments/mixed/preds/m008_10y_s1_mix_<地区>.pkl
   同じレース・同じ馬だけで比べる。AI−市場 = 勝ち馬の対数尤度の差（1レースあたり）。w = 市場とAIを混ぜるときのAIの重み。
   B = 期待値1.1以上かつ勝率10%以上に絞り期待値最大 / ③ = 10〜20倍かつ期待値1.2以上に絞り期待値最大 /
@@ -15,9 +16,15 @@ def prep(path, reg):
     return d[["race_id", "horse_id", "date", "地区", "場", "res_finish", "res_win_odds", "p"]]
 rows = []
 both = {}
-for nm, pat in (("地区ごと", "experiments/{r}/preds/m008_10y_s1_full.pkl"), ("混ぜた", "experiments/mixed/preds/m008_10y_s1_mix_{r}.pkl")):
-    both[nm] = pd.concat([prep(pat.format(r=r), r) for r in REG], ignore_index=True)
-key = both["地区ごと"][["race_id", "horse_id"]].merge(both["混ぜた"][["race_id", "horse_id"]])
+import os
+MODELS = [("地区ごと", "experiments/{r}/preds/m008_10y_s1_full.pkl"), ("混ぜた", "experiments/mixed/preds/m008_10y_s1_mix_{r}.pkl"), ("m012", "{m012}"), ("混ぜたm012", "experiments/mixed/preds/m012_mix_{r}.pkl")]
+M012 = lambda r: "../keiba_ai/experiments/preds/m012_full.pkl" if r == "兵庫" else f"experiments/{r}/preds/m012_full.pkl"  # 兵庫のm012は元の置き場にある（同じ150,212行）
+fmt = lambda pat, r: pat.format(r=r, m012=M012(r))
+for nm, pat in [m for m in MODELS if all(os.path.exists(fmt(m[1], r)) for r in REG)]:
+    both[nm] = pd.concat([prep(fmt(pat, r), r) for r in REG], ignore_index=True)
+key = None
+for d in both.values():
+    k = d[["race_id", "horse_id"]]; key = k if key is None else key.merge(k)
 for nm, d in both.items():
     d = d.merge(key); d["p"] = d.p / d.groupby("race_id").p.transform("sum")
     d["q"] = (1 / d.res_win_odds) / (1 / d.res_win_odds).groupby(d.race_id).transform("sum"); d["y"] = (d.res_finish == 1).astype(int); d["ev"] = d.p * d.res_win_odds
