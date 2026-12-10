@@ -6,7 +6,7 @@
 import sys, json, pathlib, numpy as np, pandas as pd
 HERE = pathlib.Path(__file__).resolve().parent
 # arena.py と m008_10y_s1.json を、このファイルと同じ場所（置き場では scripts/m008/）か、手元の配置（scripts/ と ../keiba_ai/experiments/models/）から探す
-sys.path.insert(0, str(HERE)); sys.path.insert(0, "scripts")
+sys.path.insert(0, "scripts"); sys.path.insert(0, str(HERE))   # このファイルと同じ場所の arena.py を優先
 import arena
 d = arena.load_data()
 CFG = next(p for p in (HERE / "m008_10y_s1.json", pathlib.Path("../keiba_ai/experiments/models/m008_10y_s1.json")) if p.exists())
